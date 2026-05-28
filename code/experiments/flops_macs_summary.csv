@@ -1,0 +1,8 @@
+model,img_size,params,params_m,macs_g,flops_approx_2x_macs_g,source_artifact,notes
+WICA-M gated DWT late CA,224,2466776,2.466776,3.531391,7.062782,wica-net-required-kaggle-experiments.ipynb,main WICA-Net-M architecture
+WICA-M gated DWT no CA,224,2432912,2.432912,3.530474,7.060947,wica-net-required-kaggle-experiments.ipynb,coordinate-attention ablation
+WICA-M gated DWT all CA,224,2479128,2.479128,3.532653,7.065305,wica-net-required-kaggle-experiments.ipynb,coordinate-attention ablation
+WICA-M Haar concat late CA,224,2319692,2.319692,3.531249,7.062497,wica-net-required-kaggle-experiments.ipynb,downsampling ablation
+WICA-M strided conv late CA,224,3115852,3.115852,4.318008,8.636017,wica-net-required-kaggle-experiments.ipynb,downsampling ablation
+WICA-M maxpool late CA,224,1841996,1.841996,3.059193,6.118386,wica-net-required-kaggle-experiments.ipynb,downsampling ablation
+M44 paper CNN,150,1806564,1.806564,0.073793,0.147586,wica-net-required-kaggle-experiments.ipynb,same-protocol implementation baseline

@@ -1,0 +1,9 @@
+experiment_id,dataset,protocol,train_source,val_source,test_source,seed,checkpoint_selection_split,best_epoch,params_m,macs_g,flops_g,accuracy,macro_f1,auc,dice_et,dice_tc,dice_wt,dice_mean,brisc_accuracy,brisc_macro_f1,artifact_url,notes
+WICA_V2_SEED0,Nickparvar V2,clean,Training train partition,Training val partition,Testing,0,val,,,,,,,,,,,,,,,
+WICA_V2_SEED42,Nickparvar V2,clean,Training train partition,Training val partition,Testing,42,val,,,,,,,,,,,,,,,
+WICA_V2_SEED123,Nickparvar V2,clean,Training train partition,Training val partition,Testing,123,val,,,,,,,,,,,,,,,
+M44_V2_SEED42,Nickparvar V2,clean,Training train partition,Training val partition,Testing,42,val,,,,,,,,,,,,,,,
+WICA_CA_NONE_SEED42,Nickparvar V2,ablation,Training train partition,Training val partition,Testing,42,val,,,,,,,,,,,,,,,
+WICA_CA_ALL_SEED42,Nickparvar V2,ablation,Training train partition,Training val partition,Testing,42,val,,,,,,,,,,,,,,,
+WICA_CA_34_SEED42,Nickparvar V2,ablation,Training train partition,Training val partition,Testing,42,val,,,,,,,,,,,,,,,
+WICA_BRISC_PUBLIC_SEED42,BRISC 2025,public no-fine-tuning,Nickparvar only,Nickparvar val,BRISC classification test,42,nickparvar_val,,,,,,,,,,,,,,,

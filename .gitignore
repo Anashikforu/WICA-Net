@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.pdf
+
+# macOS
+.DS_Store
+
+# Large data / model files
+*.pth
+*.pt
+*.h5
+*.nii
+*.nii.gz
+
+# Seed result folders (large outputs)
+Seed0/
+Seed123/
+seed_results/
+experiments/__pycache__/
