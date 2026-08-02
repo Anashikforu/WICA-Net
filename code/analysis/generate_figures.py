@@ -295,37 +295,42 @@ def make_acc_params():
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
 
-    # Data from experimental results
-    # (Model Name, Params (M), Accuracy (%), Pretrained, OffsetX, OffsetY, ha, va)
+    # Data from experimental results — honest protocol (dedup-aware split,
+    # val_macro_f1-selected checkpoint, single test touch, 100-epoch budget), three-seed
+    # mean (seeds 0, 42, 123) for every model including M44. ConvNeXt-T omitted as a size
+    # outlier (28.59M params); see paper text. M44's mean (90.29%) carries an unusually
+    # large std (2.42pp, ~20x every other model's) driven by a single divergent seed;
+    # see paper text for the seed-instability discussion — not shown as an error bar here.
+    # (Model Name, Params (M), Accuracy (%), Pretrained, OffsetX, OffsetY, ha, va, rotation, fontsize)
     data = [
-        ("WICA-Net", 2.47, 96.25, False, 0.3, 0.4,  "left",   "bottom"),
-        ("EfficientNet-B0",   4.01,  96.31, True,  1.2, 0.1,  "left",   "bottom"),
-        ("DenseNet-121",      6.95,  96.12, True,  0.8, 0.0,  "left",   "center"),
-        ("ResNet-50",         25.56, 96.19, True,  -1.2, 0.0, "right",  "center"),
-        ("ConvNeXt-T",        28.59, 95.82, True,  1.2, 0.0,  "left",   "center"),
-        ("MobileNetV3-L",     5.48,  95.45, True,  1.2, 0.0,  "left",   "center"),
-        ("MobileNetV3-S",     2.54,  94.18, True,  1.2, 0.0,  "left",   "center"),
-        ("M44",               1.81,  91.94, False, 1.2, 0.0,  "left",   "center"),
+        ("WICA-Net", 2.47, 95.42, False, -0.5, 0.32,  "right", "center", 0, 12),
+        ("EfficientNet-B0",   4.01,  95.60, True,  0.9, 0.20, "left",   "center", 0, 11),
+        ("DenseNet-121",      6.96,  95.52, True,  0.8, -0.05, "left",   "center", 0, 11),
+        ("ResNet-50",         23.52, 95.48, True,  1.0, -0.20, "left", "center", 0, 11),
+        ("MobileNetV3-S",     1.52,  95.23, True,  1.6, -0.35, "right", "center", 0, 11),
+        ("MobileNetV3-L",     4.21,  95.23, True,  0.9, 0.0, "left",   "center", 0, 11),
+        ("M44",               1.81,  90.29, False, 1.2, 0.0,  "left",   "center", 0, 11),
     ]
 
     # Plot Baselines
-    for name, params, acc, pre, ox, oy, ha, va in data:
+    for name, params, acc, pre, ox, oy, ha, va, rot, fs in data:
         if name.startswith("WICA-Net"): continue
         color = "#1565C0" if pre else "#757575"
         marker = "o" if pre else "^"
-        
+
         ax.scatter(params, acc, s=140, c=color, marker=marker, edgecolors="white", lw=1.2, zorder=5, alpha=0.9)
-        ax.text(params + ox, acc + oy, name, fontsize=15, fontweight="bold", color="#37474F", ha=ha, va=va)
+        ax.text(params + ox, acc + oy, name, fontsize=fs, fontweight="bold", color="#37474F", ha=ha, va=va,
+                rotation=rot, rotation_mode="anchor")
 
     # Highlight OURS
-    name, params, acc, pre, ox, oy, ha, va = data[0]
+    name, params, acc, pre, ox, oy, ha, va, rot, fs = data[0]
     ax.scatter(params, acc, s=380, c="#C62828", marker="*", edgecolors="#FFEB3B", lw=1.5, zorder=10, label="WICA-Net")
-    ax.text(params + ox, acc + oy, name, fontsize=18, fontweight="bold", color="#C62828", ha=ha, va=va)
+    ax.text(params + ox, acc + oy, name, fontsize=fs, fontweight="bold", color="#C62828", ha=ha, va=va)
 
     # Styling
     ax.set_xlabel("Trainable Parameters (Millions)", fontsize=20, fontweight="bold", labelpad=10)
     ax.set_ylabel("Classification Accuracy (%)", fontsize=20, fontweight="bold", labelpad=10)
-    ax.set_title("Accuracy vs. Parameter Efficiency", fontsize=22, fontweight="bold", pad=20)
+    ax.set_title("Accuracy vs. Trainable Parameters", fontsize=22, fontweight="bold", pad=20)
     
     ax.grid(True, linestyle="--", alpha=0.3, zorder=0)
     ax.spines["top"].set_visible(False)
@@ -342,8 +347,9 @@ def make_acc_params():
     ax.legend(handles=legend_elements, loc="lower right", fontsize=12, frameon=True, fancybox=True, shadow=True)
 
     # Set axis limits for better focus and whitespace
+    # y-floor lowered from 91 to fit M44's updated 3-seed mean (90.29%, was 92.12% single-seed)
     ax.set_xlim(-5, 35)
-    ax.set_ylim(91, 98)
+    ax.set_ylim(89.5, 97)
 
     for ext in ("pdf","png"):
         fig.savefig(OUT/f"accuracy_vs_params.{ext}", dpi=300, bbox_inches="tight", pad_inches=0.10, facecolor="white")
@@ -481,39 +487,66 @@ def make_multi_dataset():
 
 
 def make_seed_variance():
-    """Three-seed standard deviation chart for main classification benchmarks."""
+    """Per-seed accuracy spread across benchmarks (Okabe-Ito colorblind-safe palette).
+    Shows the actual seed 0/42/123 values, not just the aggregated std, per the
+    show-individual-points-not-just-summary-statistics principle."""
     plt.rcParams['font.family'] = 'serif'
     plt.rcParams['font.serif'] = ['Times New Roman', 'DejaVu Serif', 'Liberation Serif', 'Times'] + plt.rcParams['font.serif']
     plt.rcParams['text.usetex'] = False
 
-    labels = ["Nickparvar V1\n(Standard)", "Nickparvar V2\n(Clean)", "BRISC 2025\n(No fine-tuning)"]
-    stds = [0.16, 0.22, 0.35]
-    colors = ["#8A95A5", "#2B5C8F", "#2E7D32"]
+    # seed -> (value, marker, color); colors are Okabe-Ito (colorblind-safe)
+    SEED_COLORS = {0: "#0072B2", 42: "#E69F00", 123: "#009E73"}
+    SEED_MARKERS = {0: "o", 42: "s", 123: "^"}
 
-    fig, ax = plt.subplots(figsize=(5.3, 2.8))
+    # (label, per-seed values, is_brisc, mean, std) -- mean/std are the values already
+    # cited throughout main_diagnostics.tex (sample std, ddof=1, for V1/BRISC; ddof=0
+    # for V2 honest-protocol, matching the exact figures each was originally reported
+    # with) -- hardcoded here rather than recomputed so this figure can never drift
+    # out of sync with the prose numbers even if the ddof convention differs upstream.
+    panels = [
+        ("Nickparvar V1\n(Standard)", {0: 99.47, 42: 99.24, 123: 99.54}, False, 99.42, 0.16),
+        ("Nickparvar V2\n(Honest protocol, 100ep)", {0: 95.25, 42: 95.50, 123: 95.50}, False, 95.42, 0.12),
+        ("BRISC 2025\n(No fine-tuning, 100ep)", {0: 98.30, 42: 97.60, 123: 96.90}, True, 97.60, 0.70),
+    ]
+
+    fig, axes = plt.subplots(1, 3, figsize=(8.2, 3.4))
     fig.patch.set_facecolor("white")
-    ax.set_facecolor("white")
 
-    x = np.arange(len(labels))
-    bars = ax.bar(x, stds, width=0.52, color=colors, alpha=0.9,
-                  edgecolor="white", linewidth=0.5, zorder=3)
+    for ax, (label, seed_vals, is_brisc, mean, std) in zip(axes, panels):
 
-    for bar, val, color in zip(bars, stds, colors):
-        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.018,
-                f"±{val:.2f}%", ha="center", va="bottom",
-                fontsize=14, fontweight="bold", color=color)
+        # individual seed points, horizontally dodged so overlapping values are visible
+        order = sorted(seed_vals.keys())
+        jitter = {0: -0.16, 42: 0.0, 123: 0.16}
+        for seed in order:
+            v = seed_vals[seed]
+            ax.scatter(jitter[seed], v, s=70, color=SEED_COLORS[seed], marker=SEED_MARKERS[seed],
+                       edgecolor="white", linewidth=0.8, zorder=5,
+                       label=f"seed {seed}" if ax is axes[0] else None)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=12, fontweight="bold", color="#2C3E50")
-    ax.set_ylabel("Std. dev. (%)", fontsize=13, fontweight="bold", labelpad=8)
-    ax.set_ylim(0, 0.55)
-    ax.set_title("Three-Seed Variance", fontsize=15, fontweight="bold", pad=10)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.spines[["left", "bottom"]].set_color("#CBD5E1")
-    ax.grid(axis="y", color="#F1F5F9", linewidth=0.8, zorder=0)
-    ax.set_axisbelow(True)
+        # mean +/- std as a black error bar behind the points
+        ax.errorbar(0.0, mean, yerr=std, fmt="_", color="#2C3E50", markersize=22,
+                    markeredgewidth=2.2, elinewidth=1.6, capsize=5, capthick=1.6, zorder=4)
 
-    fig.tight_layout(pad=0.8)
+        pad = max(std * 3.2, 0.28)
+        ax.set_ylim(mean - pad, mean + pad)
+        ax.set_xlim(-0.45, 0.45)
+        ax.set_xticks([])
+        ax.set_facecolor("white")
+        ax.spines[["top", "right", "bottom"]].set_visible(False)
+        ax.spines["left"].set_color("#CBD5E1")
+        ax.grid(axis="y", color="#F1F5F9", linewidth=0.8, zorder=0)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", labelsize=10)
+
+        ax.set_title(label, fontsize=11.5, fontweight="bold", color="#2C3E50", pad=8)
+        ax.text(0.0, mean + pad * 0.82, f"±{std:.2f}%", ha="center", va="top",
+                fontsize=11, fontweight="bold", color="#2C3E50")
+
+    axes[0].set_ylabel("Accuracy (%)", fontsize=12, fontweight="bold", labelpad=8)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3,
+               frameon=False, fontsize=10, bbox_to_anchor=(0.5, -0.04))
+
+    fig.tight_layout(pad=0.7)
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"seed_variance.{ext}", dpi=300,
                     bbox_inches="tight", facecolor="white")

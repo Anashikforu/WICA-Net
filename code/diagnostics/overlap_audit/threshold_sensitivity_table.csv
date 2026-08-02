@@ -1,0 +1,5 @@
+Hamming threshold,Train exact,Train near,Train combined,Test exact,Test near,Test combined
+4,6,1073,1079,855,226,1081
+6,6,3020,3026,855,587,1442
+8,6,7299,7305,855,1474,2329
+10,6,15590,15596,855,3274,4129

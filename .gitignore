@@ -20,6 +20,9 @@ __pycache__/
 *.fdb_latexmk
 *.pdf
 
+# Paper figures are versioned (override the *.pdf rule above)
+!code/analysis/figures/*.pdf
+
 # macOS
 .DS_Store
 
@@ -30,8 +33,28 @@ __pycache__/
 *.nii
 *.nii.gz
 
+# Datasets are fetched from their public sources, not vendored
+brain-tumor-mri-dataset/
+
 # Seed result folders (large outputs)
 Seed0/
 Seed123/
 seed_results/
-experiments/__pycache__/
+
+# Local editor / tooling state
+.vscode/
+.idea/
+
+# Manuscript sources and local drafts (not part of the code release)
+paper/
+paper_diagnostics/
+*_COVER_LETTER.md
+
+# Local working copies. Canonical versions live under code/
+/*.ipynb
+/*.py
+/*.csv
+/*.png
+/diagnostics/
+/experiments/
+/sample_code_3D/

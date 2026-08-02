@@ -1,0 +1,7 @@
+variant,label,downsampler,ca_enabled,params,best_epoch,stopped_epoch,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,checkpoint_path
+baseline_cnn,Baseline CNN,max_pool,False,1808132,50,65,0.986904761904762,0.9869039402048354,0.948125,0.947056,/kaggle/working/ablation_component_honest/baseline_cnn/best.pt
+ca_only,+ CA only,max_pool,True,1841996,39,54,0.9904761904761905,0.9904761364860346,0.950625,0.949451,/kaggle/working/ablation_component_honest/ca_only/best.pt
+dwt_only,+ DWT only,dwt_concat,False,2285828,55,70,0.9857142857142858,0.9857133897697223,0.948125,0.947077,/kaggle/working/ablation_component_honest/dwt_only/best.pt
+dwt_ca,+ DWT + CA,dwt_concat,True,2319692,44,59,0.9880952380952381,0.9880834657049111,0.9475,0.9465,/kaggle/working/ablation_component_honest/dwt_ca/best.pt
+dwt_gating,+ DWT + Gating,gated_dwt,False,2432912,44,59,0.9857142857142858,0.9857393112865331,0.954375,0.953335,/kaggle/working/ablation_component_honest/dwt_gating/best.pt
+full,WICA-Net-M (Full),gated_dwt,True,2466776,61,75,0.9928571428571429,0.9928542339437452,0.950625,0.949279,/kaggle/working/ablation_component_honest/full/best.pt

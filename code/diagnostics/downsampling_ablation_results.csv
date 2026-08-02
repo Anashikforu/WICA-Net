@@ -1,0 +1,5 @@
+variant,label,params,best_epoch,stopped_epoch,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,checkpoint_path
+max_pool,Max Pooling,1841996,39,54,0.9904761904761905,0.9904761364860346,0.950625,0.949451,/kaggle/working/ablation_downsampling_honest/max_pool/best.pt
+strided_conv,Strided Convolution,3115852,53,68,0.9892857142857143,0.9892912755596419,0.95,0.949028,/kaggle/working/ablation_downsampling_honest/strided_conv/best.pt
+dwt_concat,Haar DWT Concatenation,2319692,44,59,0.9880952380952381,0.9880834657049111,0.9475,0.9465,/kaggle/working/ablation_downsampling_honest/dwt_concat/best.pt
+gated_dwt,Gated Haar DWT (WICA-Net-M),2466776,61,75,0.9928571428571429,0.9928542339437452,0.950625,0.949279,/kaggle/working/ablation_downsampling_honest/gated_dwt/best.pt

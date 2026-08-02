@@ -1,0 +1,4 @@
+label,ca_mode,params,best_epoch,stopped_epoch,val_accuracy,val_macro_f1,test_accuracy,test_macro_f1,checkpoint_path
+No CA,none,2432912,44,59,0.9857142857142858,0.9857393112865331,0.954375,0.953335,/kaggle/working/ablation_ca_honest/no_ca/best.pt
+CA All Stages,all,2479128,73,75,0.9892857142857143,0.9893019303346274,0.95,0.948714,/kaggle/working/ablation_ca_honest/ca_all_stages/best.pt
+CA Stages 3-4,late,2466776,60,75,0.9928571428571429,0.9928485784749068,0.954375,0.953423,/kaggle/working/ablation_ca_honest/ca_stages_3_4/best.pt
